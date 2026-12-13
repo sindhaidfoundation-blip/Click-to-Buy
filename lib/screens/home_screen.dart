@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../services/auth_service.dart';
 import '../services/product_service.dart';
+import 'seller/add_product_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -54,7 +55,13 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: user == null ? null : const _SellerHint(),
+      floatingActionButton: user == null ? null : FloatingActionButton(
+        tooltip: 'Add product',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const AddProductScreen()),
+        ),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
