@@ -4,6 +4,11 @@ import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  runApp(const ShopConnectApp());
+  String? startupError;
+  try {
+    await Firebase.initializeApp();
+  } catch (error) {
+    startupError = error.toString();
+  }
+  runApp(ShopConnectApp(startupError: startupError));
 }
