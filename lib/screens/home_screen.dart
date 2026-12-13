@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../services/auth_service.dart';
 import '../services/product_service.dart';
+import 'auth/login_screen.dart';
 import 'seller/add_product_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -19,7 +20,11 @@ class HomeScreen extends StatelessWidget {
             tooltip: 'Sign out',
             onPressed: () async {
               await AuthService().signOut();
-              if (context.mounted) Navigator.of(context).pop();
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                (route) => false,
+              );
             },
             icon: const Icon(Icons.logout),
           ),
@@ -28,8 +33,17 @@ class HomeScreen extends StatelessWidget {
       body: StreamBuilder<List<Product>>(
         stream: products.watchAvailableProducts(),
         builder: (context, snapshot) {
-          if (snapshot.hasError) return const Center(child: Text('Could not load products. Check Firestore rules.'));
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('Could not load products. Check your Firestore setup and security rules.'),
+              ),
+            );
+          }
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final items = snapshot.data ?? [];
           if (items.isEmpty) {
             return const Center(child: Text('No products yet. Seller listings will appear here.'));
@@ -55,23 +69,15 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: user == null ? null : FloatingActionButton(
-        tooltip: 'Add product',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const AddProductScreen()),
-        ),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: user == null
+          ? null
+          : FloatingActionButton(
+              tooltip: 'Add product',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AddProductScreen()),
+              ),
+              child: const Icon(Icons.add),
+            ),
     );
   }
-}
-
-class _SellerHint extends StatelessWidget {
-  const _SellerHint();
-
-  @override
-  Widget build(BuildContext context) => const FloatingActionButton(
-    onPressed: null,
-    child: Icon(Icons.add),
-  );
 }
